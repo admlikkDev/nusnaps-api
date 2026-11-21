@@ -40,7 +40,6 @@ func AppRoutes() {
 		api.GET("/machines", handlers.GetMachines)
 		api.GET("/redeem-codes", handlers.GetReedemCode)
 		api.GET("/frames", handlers.GetAllFrames)
-		api.GET("/frames/:id", handlers.GetDetailFrame)
 		// api.GET("/bookings/available-slots", handlers.GetAvailableSlots)
 		api.POST("/bookings", handlers.CreateBooking)
 		api.POST("/midtrans/notification", handlers.MidtransNotification)
@@ -50,6 +49,7 @@ func AppRoutes() {
 
 		//photo session
 		api.POST("/check-booking-code", handlers.CheckBookingCode)
+		api.PUT("/:machine/select-frame/:code", handlers.FrameSelection)
 
 		protected := api.Group("/")
 		protected.Use(middlewares.AuthMiddleware())
@@ -70,8 +70,8 @@ func AppRoutes() {
 
 			//frame endpoint
 			protected.POST("/frames", handlers.CreateFrame)
-			protected.DELETE("/frames/:id", handlers.DeleteFrame)
 			protected.PUT("/frames/:id", handlers.UpdateFrame)
+			protected.DELETE("/frames/:id", handlers.DeleteFrame)
 
 			//booking endpoint
 			protected.GET("/bookings", handlers.GetAllBooking)

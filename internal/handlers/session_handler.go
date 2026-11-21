@@ -12,14 +12,14 @@ import (
 
 type BookingCodeInput struct {
 	BookingCode string `json:"booking_code" binding:"required"`
-} 
+}
 
 func CheckBookingCode(c *gin.Context) {
 	var input BookingCodeInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"status": "error",
-			"error": "Kode Booking wajib diisi.",
+			"error":  "Kode Booking wajib diisi.",
 		})
 		return
 	}
@@ -30,7 +30,7 @@ func CheckBookingCode(c *gin.Context) {
 
 	if err := config.DB.Where("booking_code = ?", code).First(&booking).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{
-			"status": "error",
+			"status":  "error",
 			"message": "Kode booking tidak ditemukan.",
 		})
 		return
@@ -38,7 +38,7 @@ func CheckBookingCode(c *gin.Context) {
 
 	if booking.PaymentStatus != "paid" {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"status": "error",
+			"status":  "error",
 			"message": "Kode booking belum dibayar atau sudah kedaluwarsa.",
 		})
 	}
@@ -66,7 +66,78 @@ func CheckBookingCode(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"status": "success",
+		"status":  "success",
 		"message": booking,
+	})
+}
+
+type FrameSelectionInput struct {
+	FrameId string `json:"frame_id" binding:"required"`
+}
+
+func FrameSelection(c *gin.Context) {
+	machineParam := c.Param("machine")
+	codeParam := c.Param("code")
+
+	var machine models.Machine
+	if err := config.DB.Where("name = ?", machineParam).First(&machine).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"message": "Data mesin tidak ditemukan.",
+		})
+		return
+	}
+
+	if machine.IsActive == false {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"message": "Mesin sedang tidak aktif.",
+		})
+		return
+	}
+
+	var booking models.Booking
+	if err := config.DB.Where("booking_code = ?", codeParam).First(&booking).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"message": "Kode booking tidak ditemukan.",
+		})
+		return
+	}
+
+	if booking.PaymentStatus != "paid" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"status":  "error",
+			"message": "Kode booking belum dibayar atau sudah kedaluwarsa.",
+		})
+		return
+	}
+
+	var input FrameSelectionInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"status":  "error",
+			"message": "Harap pilih frame terlebih dahulu.",
+		})
+		return
+	}
+
+	var frame models.Frame
+	if err := config.DB.Where("id", input.FrameId).First(&frame).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"message": "Frame tidak ditemukan.",
+		})
+		return
+	}
+
+	if err := config.DB.Model(&booking).Update("frame_id", input.FrameId).Error; err != nil {
+		utils.HandleError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"status": "success",
+		"data":   "Berhasil menambahkan frame ke data booking.",
 	})
 }
