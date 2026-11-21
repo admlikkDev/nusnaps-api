@@ -6,6 +6,7 @@ import (
 	"backend/internal/utils"
 	"net/http"
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type MachineInput struct {
@@ -64,11 +65,28 @@ func CreateMachine(c *gin.Context) {
 
 	machine := models.Machine{
 		Name: input.Name,
-		IsActive: input.IsActive,
-		Price: input.Price,
+		IsActive: *input.IsActive,
+		Price: float64(input.Price),
 	}
 
 	if err := config.DB.Create(&machine).Error; err != nil {
+		utils.HandleError(c, err)
+		return
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Name), bcrypt.DefaultCost)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengenkripsi password"})
+		return
+	}
+
+	user := models.User{
+		Username: input.Name,
+		Role: "machine",
+		Password: string(hashedPassword),
+	}
+
+	if err := config.DB.Create(&user).Error; err != nil {
 		utils.HandleError(c, err)
 		return
 	}

@@ -3,19 +3,36 @@ package routes
 import (
 	"backend/internal/handlers"
 	"backend/internal/middlewares"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
 func AppRoutes() {
 	r := gin.Default()
+
+	// Tambahkan Middleware CORS ini di paling atas:
+	r.Use(func(c *gin.Context) {
+		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With, ngrok-skip-browser-warning")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
+
+		if c.Request.Method == "OPTIONS" {
+			c.AbortWithStatus(204)
+			return
+		}
+
+		c.Next()
+	})
+
 	r.MaxMultipartMemory = 8 << 20
 	r.Static("/uploads", "./public/uploads")
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"message": "Server Photobooth Siap!"})
 	})
-	
+
 	api := r.Group("/api")
 	{
 		api.POST("/login", handlers.Login)
@@ -24,10 +41,16 @@ func AppRoutes() {
 		api.GET("/redeem-codes", handlers.GetReedemCode)
 		api.GET("/frames", handlers.GetAllFrames)
 		api.GET("/frames/:id", handlers.GetDetailFrame)
-		api.GET("/bookings/available-slots", handlers.GetAvailableSlots)
+		// api.GET("/bookings/available-slots", handlers.GetAvailableSlots)
 		api.POST("/bookings", handlers.CreateBooking)
 		api.POST("/midtrans/notification", handlers.MidtransNotification)
-		
+		api.POST("/redeem/check", handlers.CheckRedeemCode)
+		api.POST("/bookings/:code/confirm", handlers.ConfirmBookingPayment)
+		api.GET("/queues", handlers.GetAllQueue)
+
+		//photo session
+		api.POST("/check-booking-code", handlers.CheckBookingCode)
+
 		protected := api.Group("/")
 		protected.Use(middlewares.AuthMiddleware())
 		{
@@ -38,7 +61,7 @@ func AppRoutes() {
 			protected.GET("/machines/:id", handlers.GetDetailMachine)
 			protected.PUT("/machines/:id", handlers.UpdateMachine)
 			protected.DELETE("/machines/:id", handlers.DeleteMachine)
-			
+
 			//redeem code endpoint
 			protected.GET("/redeem-codes/:id", handlers.GetDetailRedeemCode)
 			protected.POST("/redeem-codes", handlers.CreateRedeemCode)
@@ -50,8 +73,22 @@ func AppRoutes() {
 			protected.DELETE("/frames/:id", handlers.DeleteFrame)
 			protected.PUT("/frames/:id", handlers.UpdateFrame)
 
+			//booking endpoint
+			protected.GET("/bookings", handlers.GetAllBooking)
+			protected.DELETE("/bookings/:id", handlers.DeleteBooking)
+
+			//queue endpoint
+			protected.PUT("/queues/:id", handlers.UpdateQueue)
+			protected.DELETE("/queues/:id", handlers.DeleteQueue)
 		}
 	}
+
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		for range ticker.C {
+			handlers.ReleaseExpiredBookings() // Ubah huruf awal menjadi kapital jika dipanggil dari package main
+		}
+	}()
 
 	r.Run(":8080")
 }
