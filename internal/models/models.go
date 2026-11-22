@@ -20,9 +20,9 @@ type Machine struct {
 	Name         string    `gorm:"size:100;not null" json:"name"`
 	Price        float64   `gorm:"not null" json:"price"`
 	IsActive     bool      `gorm:"default:true" json:"is_active"`
-	OpenTime     string    `gorm:"size:5;default:'10:00'" json:"open_time"`     // Format "HH:MM"
-	CloseTime    string    `gorm:"size:5;default:'21:00'" json:"close_time"`    // Format "HH:MM"
-	SlotDuration int       `gorm:"default:10" json:"slot_duration"`             // Durasi sesi dalam menit
+	OpenTime     string    `gorm:"size:5;default:'10:00'" json:"open_time"`  // Format "HH:MM"
+	CloseTime    string    `gorm:"size:5;default:'21:00'" json:"close_time"` // Format "HH:MM"
+	SlotDuration int       `gorm:"default:10" json:"slot_duration"`          // Durasi sesi dalam menit
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }
@@ -53,7 +53,8 @@ type Booking struct {
 	ID            uint       `json:"id" gorm:"primaryKey"`
 	BookingCode   string     `json:"booking_code" gorm:"unique;not null"`
 	MachineID     uint       `json:"machine_id" gorm:"not null"`
-	FrameID       *uint      `json:"frame_id"`       // Nullable, bisa dipilih nanti saat sesi foto
+	FrameID       *uint      `json:"frame_id"` // Nullable, bisa dipilih nanti saat sesi foto
+	FilterID      *uint      `json:"filter_id"`
 	RedeemCodeID  *uint      `json:"redeem_code_id"` // Nullable, opsional saat booking
 	TotalPrice    int        `json:"total_price" gorm:"not null"`
 	PrintCopies   int        `json:"print_copies" gorm:"default:2;not null"`
@@ -85,4 +86,32 @@ type Report struct {
 	BookingID   uint      `gorm:"not null" json:"booking_id"`
 	UserID      *uint     `json:"user_id"` // Nullable jika booking mandiri oleh customer
 	CreatedAt   time.Time `json:"created_at"`
+}
+
+type Attachments struct {
+	ID            uint           `gorm:"primaryKey" json:"id"`
+	BookingID     uint           `gorm:"not null" json:"booking_id"`
+	FinalImageUrl string         `json:"final_image_url"`
+	RawImages     datatypes.JSON `json:"raw_images" gorm:"type:json;not null"`
+	RawVideos     datatypes.JSON `json:"raw_videos" gorm:"type:json;not null"`
+	RawGif        string         `json:"raw_gif" gorm:"not null"`
+	SelectImages  string         `gorm:"type:longtext" json:"select_images"`
+	CreatedAt     time.Time      `json:"created_at"`
+}
+
+type Filter struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	Name      string    `gorm:"type:varchar(100);not null" json:"name"`       // Contoh: "90s Retro", "Classic B&W"
+	CssFilter string    `gorm:"type:varchar(255);not null" json:"css_filter"` // Contoh: "contrast(1.15) saturate(1.3) sepia(0.2)"
+	IsActive  bool      `gorm:"default:true" json:"is_active"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type Gallery struct {
+	ID           uint      `gorm:"primaryKey" json:"id"`
+	BookingId    uint      `gorm:"not null" json:"booking_id"`
+	AttachmentId uint      `json:"attachment_id"`
+	IsPublic     bool      `gorm:"default:false" json:"is_public"`
+	CreatedAt    time.Time `json:"created_at"`
 }

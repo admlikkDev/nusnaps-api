@@ -12,9 +12,22 @@ func AppRoutes() {
 	r := gin.Default()
 
 	// Tambahkan Middleware CORS ini di paling atas:
+	// r.Use(func(c *gin.Context) {
+	// 	c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+	// 	c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+	// 	c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With, ngrok-skip-browser-warning")
+	// 	c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
+
+	// 	if c.Request.Method == "OPTIONS" {
+	// 		c.AbortWithStatus(204)
+	// 		return
+	// 	}
+
+	// 	c.Next()
+	// })
+
 	r.Use(func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
 		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With, ngrok-skip-browser-warning")
 		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
 
@@ -40,16 +53,32 @@ func AppRoutes() {
 		api.GET("/machines", handlers.GetMachines)
 		api.GET("/redeem-codes", handlers.GetReedemCode)
 		api.GET("/frames", handlers.GetAllFrames)
+		api.GET("/frames/:id", handlers.GetDetailFrame)
 		// api.GET("/bookings/available-slots", handlers.GetAvailableSlots)
 		api.POST("/bookings", handlers.CreateBooking)
 		api.POST("/midtrans/notification", handlers.MidtransNotification)
 		api.POST("/redeem/check", handlers.CheckRedeemCode)
 		api.POST("/bookings/:code/confirm", handlers.ConfirmBookingPayment)
 		api.GET("/queues", handlers.GetAllQueue)
+		api.POST("/attachments/:code/select-images", handlers.SelectAttachmentImages)
+		api.GET("/bookings/:code", handlers.GetBookingByCode)
+		api.POST("/attachments/:code/final-image", handlers.PostFinalImage)
 
 		//photo session
 		api.POST("/check-booking-code", handlers.CheckBookingCode)
 		api.PUT("/:machine/select-frame/:code", handlers.FrameSelection)
+		api.POST("/attachments/:code", handlers.PostAttachment)
+
+		//filter
+		api.GET("/filters", handlers.GetFilters)
+		api.POST("/bookings/:code/save-filter", handlers.SaveBookingFilter)
+
+		//permission
+		api.POST("/permission", handlers.CreatePermission)
+
+		//result / attachment by booking code
+		api.GET("/:machine/attachment/:code", handlers.GetDetailAttachment)
+		api.PUT("/:machine/finish/:code", handlers.FinishBooth)
 
 		protected := api.Group("/")
 		protected.Use(middlewares.AuthMiddleware())
@@ -80,6 +109,11 @@ func AppRoutes() {
 			//queue endpoint
 			protected.PUT("/queues/:id", handlers.UpdateQueue)
 			protected.DELETE("/queues/:id", handlers.DeleteQueue)
+
+			//filter endpoint
+			protected.POST("/filters", handlers.CreateFilter)
+			protected.PUT("/filters/:id", handlers.UpdateFilter)
+			protected.DELETE("/filters/:id", handlers.DeleteFilter)
 		}
 	}
 

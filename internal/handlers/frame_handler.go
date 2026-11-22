@@ -69,6 +69,24 @@ func CreateFrame(c *gin.Context) {
 	})
 }
 
+func GetDetailFrame(c *gin.Context) {
+	id := c.Param("id")
+	var frame models.Frame
+
+	if err := config.DB.Where("id = ?", id).First(&frame).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status": "error",
+			"message": "Frame tidak ditemukan.",
+		})
+		return
+	} 
+
+	c.JSON(http.StatusOK, gin.H{
+		"status": "success",
+		"data": frame,
+	})
+}
+
 type UpdateFrameInput struct {
 	Name     *string `json:"name"`
 	IsActive *bool   `json:"is_active"`
