@@ -28,12 +28,10 @@ func cleanupCameraLocks() {
 	_ = exec.Command("gphoto2", "--reset").Run()
 }
 
-// Otomatis jalan sekali saat backend Golang pertama kali menyala
 func init() {
 	cleanupCameraLocks()
 }
 
-// Menghentikan proses Live View dengan bersih
 func stopLiveViewInternal() {
 	liveViewMutex.Lock()
 	defer liveViewMutex.Unlock()
@@ -47,7 +45,6 @@ func stopLiveViewInternal() {
 
 // GET /api/camera/live-view
 func StreamLiveView(c *gin.Context) {
-	// 1. Kirim header stream SEGERA agar fetch() di browser langsung mendapat status 200 OK
 	c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
 	c.Writer.Header().Set("Content-Type", "multipart/x-mixed-replace; boundary=frame")
 	c.Writer.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
@@ -137,7 +134,6 @@ func StreamLiveView(c *gin.Context) {
 	}
 }
 
-// POST /api/camera/capture/:code (Jepret Resolusi Penuh & Kirim Binary JPG)
 func CaptureDSLR(c *gin.Context) {
 	codeParam := strings.ToUpper(strings.TrimSpace(c.Param("code")))
 	if codeParam == "" {
@@ -156,7 +152,6 @@ func CaptureDSLR(c *gin.Context) {
 	cleanupCameraLocks()
 	time.Sleep(400 * time.Millisecond)
 
-	// Tutup mode Live View (cermin turun) pada EOS 4000D sebelum memotret
 	_ = exec.Command("gphoto2", "--set-config", "viewfinder=0").Run()
 	time.Sleep(200 * time.Millisecond)
 
