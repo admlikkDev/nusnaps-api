@@ -355,7 +355,7 @@ func finalizePaidBooking(tx *gorm.DB, booking *models.Booking, userID *uint) err
 		Type:        "income",
 		Price:       booking.TotalPrice,
 		Description: fmt.Sprintf("Sesi %s (%s) - %d cetak", booking.BookingCode, strings.ToUpper(booking.PaymentMethod), booking.PrintCopies),
-		BookingID:   booking.ID,
+		BookingID:   &booking.ID,
 		UserID:      userID,
 	}
 	if err := tx.Create(&report).Error; err != nil {

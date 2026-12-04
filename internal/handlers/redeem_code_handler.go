@@ -10,6 +10,7 @@ import (
 )
 
 type RedeemCodeinput struct {
+	Code string `json:"code" binding:"required"`
 	DiscountType string `json:"discount_type" binding:"required"`
 	DiscountValue int `json:"discount_value" binding:"required"`
 	MaxUses int `json:"max_uses" binding:"required,min=1"`
@@ -17,6 +18,7 @@ type RedeemCodeinput struct {
 }
 
 type RedeemCodeinputUpdate struct {
+	Code string `json:"code"`
 	DiscountType string `json:"discount_type"`
 	DiscountValue int `json:"discount_value"`
 	MaxUses int `json:"max_uses" binding:"min=1"`
@@ -66,10 +68,10 @@ func CreateRedeemCode(c *gin.Context) {
 		return
 	}
 
-	randomString := utils.GenerateRandomString(6)
+	// randomString := utils.GenerateRandomString(6)
 
 	redeemCode := models.RedeemCode{
-		Code: randomString,
+		Code: input.Code,
 		DiscountType: input.DiscountType,
 		DiscountValue: input.DiscountValue,
 		MaxUses: input.MaxUses,

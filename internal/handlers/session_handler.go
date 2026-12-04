@@ -196,7 +196,7 @@ func PostAttachment(c *gin.Context) {
 	}
 
 	// 1. Simpan multiple raw_images ke folder .../photo/
-	imagePaths := []string{}
+	imagePaths := make([]string, 0, len(rawImageFiles))
 	for i, file := range rawImageFiles {
 		filename := "img_" + strconv.Itoa(i+1) + "_" + strconv.FormatInt(time.Now().UnixNano(), 10) + filepath.Ext(file.Filename)
 		savePath := filepath.Join(photoDir, filename)
@@ -208,7 +208,7 @@ func PostAttachment(c *gin.Context) {
 	}
 
 	// 2. Simpan multiple raw_videos ke folder .../video/
-	videoPaths := []string{}
+	videoPaths := make([]string, 0, len(rawVideoFiles))
 	for i, file := range rawVideoFiles {
 		filename := "vid_" + strconv.Itoa(i+1) + "_" + strconv.FormatInt(time.Now().UnixNano(), 10) + filepath.Ext(file.Filename)
 		savePath := filepath.Join(videoDir, filename)
@@ -252,6 +252,22 @@ func PostAttachment(c *gin.Context) {
 	}
 
 	if err := config.DB.Create(&attachment).Error; err != nil {
+		utils.HandleError(c, err)
+		return
+	}
+
+	// Perbaikan query & update gallery
+	var gallery models.Gallery
+	if err := config.DB.Where("booking_id = ?", booking.ID).First(&gallery).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"message": "Data gallery untuk booking_id " + strconv.FormatUint(uint64(booking.ID), 10) + " tidak ditemukan.",
+		})
+		return
+	}
+
+	// Gunakan config.DB.Save(&gallery) atau Updates, bukan gallery.save()
+	if err := config.DB.Model(&gallery).Update("attachment_id", attachment.ID).Error; err != nil {
 		utils.HandleError(c, err)
 		return
 	}

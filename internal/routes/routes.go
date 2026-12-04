@@ -80,6 +80,16 @@ func AppRoutes() {
 		api.GET("/:machine/attachment/:code", handlers.GetDetailAttachment)
 		api.PUT("/:machine/finish/:code", handlers.FinishBooth)
 
+		//attachment for customer
+		api.GET("/attachments/:code", handlers.GetAttachmentByCodeBooking)
+
+		//sticker endpoint for cust
+		api.GET("/stickers", handlers.GetAllStickers)
+
+		//camera endpoint
+		api.GET("/camera/live-view", handlers.StreamLiveView)
+		api.POST("/camera/capture/:code", handlers.CaptureDSLR)
+
 		protected := api.Group("/")
 		protected.Use(middlewares.AuthMiddleware())
 		{
@@ -114,7 +124,27 @@ func AppRoutes() {
 			protected.POST("/filters", handlers.CreateFilter)
 			protected.PUT("/filters/:id", handlers.UpdateFilter)
 			protected.DELETE("/filters/:id", handlers.DeleteFilter)
+
+			//report endpoint
+			protected.GET("/reports", handlers.GetAllReports)
+			protected.GET("/reports/:id", handlers.GetReportById)
+			protected.POST("/reports", handlers.CreateReport)
+			protected.PUT("/reports/:id", handlers.UpdateReport)
+			protected.DELETE("/reports/:id", handlers.DeleteReport)
+
+			//galleries endpoint
+			protected.GET("/galleries", handlers.GetAllAttachments)
+			protected.GET("/galleries/:id", handlers.GetAttachmentById)
+
+			//dashboard endpoint
+			protected.GET("dashboard", handlers.GetDashboard)
+
+			//stiker endpoint
+			protected.POST("/stickers", handlers.CreateSticker)
+			protected.PUT("/stickers/:id", handlers.UpdateSticker)
+			protected.DELETE("/stickers/:id", handlers.DeleteSticker)
 		}
+
 	}
 
 	go func() {
