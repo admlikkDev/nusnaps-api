@@ -1,2 +1,4 @@
 .env
 *.env
+public/uploads/attachments/*
+!public/uploads/attachments/.gitkeep
