@@ -90,6 +90,10 @@ func AppRoutes() {
 		api.GET("/camera/live-view", handlers.StreamLiveView)
 		api.POST("/camera/capture/:code", handlers.CaptureDSLR)
 
+		//queue endpoint
+		api.GET("/queue/tv", handlers.GetTVQueue)
+		api.POST("/queue/call/:machine_id", handlers.CallNextQueue)
+
 		protected := api.Group("/")
 		protected.Use(middlewares.AuthMiddleware())
 		{
